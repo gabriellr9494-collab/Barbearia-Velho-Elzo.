@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barbearia Velho Elzo</title>
+    <style>
+        :root {
+            --brown-dark: #3e2723;
+            --brown-classic: #5d4037;
+            --gold: #d4af37;
+            --white: #efebe9;
+            --red: #c62828;
+            --blue: #1565c0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--brown-dark);
+            color: var(--white);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            background-color: var(--brown-classic);
+            width: 100%;
+            text-align: center;
+            padding: 25px 0;
+            border-bottom: 4px solid var(--gold);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        h1 { margin: 0; font-family: 'Georgia', serif; color: var(--gold); letter-spacing: 1px; }
+
+        .container { width: 92%; max-width: 480px; padding: 20px; margin-bottom: 100px; }
+
+        .card {
+            background: var(--brown-classic);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        label { display: block; margin: 12px 0 6px; color: var(--gold); font-weight: bold; font-size: 14px; }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            background: var(--white);
+            color: #222;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        /* Grade de Horários */
+        .grid-horarios {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .horario {
+            padding: 12px 0;
+            text-align: center;
+            background: var(--blue);
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .horario.selecionado { background: var(--gold) !important; color: black; transform: scale(1.05); }
+        .horario.ocupado { background: var(--red) !important; cursor: not-allowed; opacity: 0.8; }
+
+        .btn-acao {
+            background: #25d366;
+            color: white;
+            border: none;
+            padding: 18px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .secao-oculta { display: none; }
+        .active { display: block; }
+
+        .item-lista {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 17px;
+        }
+
+        .preco-tag { color: var(--gold); font-weight: bold; }
+
+        /* Menu Inferior */
+        nav.tabs {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--brown-classic);
+            display: flex;
+            justify-content: space-around;
+            padding: 18px 0;
+            border-top: 3px solid var(--gold);
+            z-index: 100;
+        }
+
+        .tab-btn { color: var(--white); font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+        .tab-btn:hover { color: var(--gold); }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Barbearia Velho Elzo</h1>
+</header>
+
+<div class="container">
+    
+    <!-- ABA AGENDAMENTO -->
+    <div id="agendamento" class="secao-oculta active">
+        <div class="card">
+            <label>NOME DO CLIENTE</label>
+            <input type="text" id="cliente_nome" placeholder="Digite seu nome completo">
+
+            <label>ESCOLHA O BARBEIRO</label>
+            <select id="barbeiro">
+                <option value="Paulo">Paulo</option>
+                <option value="Gabriel">Gabriel</option>
+            </select>
+
+            <label>DATA</label>
+            <input type="date" id="data_agendamento" onchange="gerarHorarios()">
+
+            <label>HORÁRIOS DISPONÍVEIS</label>
+            <div style="font-size: 11px; margin-bottom: 10px; color: #aaa;">AZUL: Livre | VERMELHO: Ocupado</div>
+            <div class="grid-horarios" id="container-horarios"></div>
+            
+            <button class="btn-acao" onclick="enviarWhatsapp()">FINALIZAR AGENDAMENTO</button>
+        </div>
+    </div>
+
+    <!-- ABA SERVIÇOS -->
+    <div id="servicos" class="secao-oculta">
+        <div class="card">
+            <h2 style="color:var(--gold); border-bottom: 2px solid var(--gold); padding-bottom: 10px; margin-top: 0;">Serviços</h2>
+            <div class="item-lista"><span>Cabelo</span> <span class="preco-tag">R$ 35,00</span></div>
+            <div class="item-lista"><span>Barba</span> <span class="preco-tag">R$ 30,00</span></div>
+            <div class="item-lista"><span>Cabelo + Barba</span> <span class="preco-tag">R$ 65,00</span></div>
+            <div class="item-lista"><span>Cabelo + Barba simples</span> <span class="preco-tag">R$ 50,00</span></div>
+            <div class="item-lista"><span>Cabelo + Sobrancelha</span> <span class="preco-tag">R$ 40,00</span></div>
+        </div>
+    </div>
+
+    <!-- ABA LOJA -->
+    <div id="loja" class="secao-oculta">
+        <div class="card">
+            <h2 style="color:var(--gold); border-bottom: 2px solid var(--gold); padding-bottom: 10px; margin-top: 0;">Loja</h2>
+            
+            <!-- LISTA DE PRODUTOS (ADICIONE OU EDITE AQUI) -->
+            <div id="lista-produtos">
+                <div class="item-lista"><span>Pomadas</span> <span class="preco-tag">R$ 40,00</span ></div>
+                <div class="item-lista"><span>Óleo para Barba</span> <span class="preco-tag">R$ 40,00</span></div>
+                <div class="item-lista"><span>Shampoo </span> <span class="preco-tag">R$ 30,00</span></div>
+                <div class="item-lista"><span>Minoxidil</span> <span class="preco-tag">R$ 60,00</span></div>
+                 <div
+                  class="item-lista".                ><span>Pomada em pó                </span> <span                   class="preco-tag">R$               50,00</span></div>
+                <div class="item-lista"></span>Balm</span> <span class="preco-tag">R$ 40,00</span></div> 
+            </div>
+        </div>
+    </div>
+</div>
+
+<nav class="tabs">
+    <div class="tab-btn" onclick="mudarAba('agendamento')">Agendar</div>
+    <div class="tab-btn" onclick="mudarAba('servicos')">Serviços</div>
+    <div class="tab-btn" onclick="mudarAba('loja')">Loja</div>
+</nav>
+
+<script>
+    let horarioSelecionado = "";
+
+    function mudarAba(id) {
+        document.querySelectorAll('.secao-oculta').forEach(secao => secao.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    function gerarHorarios() {
+        const dataInput = document.getElementById('data_agendamento').value;
+        const container = document.getElementById('container-horarios');
+        container.innerHTML = "";
+        
+        if(!dataInput) return;
+
+        const data = new Date(dataInput);
+        const diaSemana = data.getUTCDay(); // 0: Dom, 1: Seg, 2: Ter...
+        
+        let horarios = [];
+
+        // Terça (2) a Sexta (5)
+        if (diaSemana >= 2 && diaSemana <= 5) {
+            // Manhã
+            horarios = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", 
+                        "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30"];
+        } 
+        // Sábado (6)
+        else if (diaSemana === 6) {
+            horarios = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30"];
+        } 
+        else {
+            container.innerHTML = "<p style='grid-column: span 4; text-align:center; padding: 20px; color: var(--gold)'>Barbearia fechada neste dia.<br>Atendemos de Terça a Sábado.</p>";
+            return;
+        }
+
+        horarios.forEach(h => {
+            const div = document.createElement('div');
+            div.className = 'horario';
+            div.innerText = h;
+            div.onclick = function() {
+                if(this.classList.contains('ocupado')) return;
+                document.querySelectorAll('.horario').forEach(el => el.classList.remove('selecionado'));
+                this.classList.add('selecionado');
+                horarioSelecionado = h;
+            };
+            container.appendChild(div);
+        });
+    }
+
+    function enviarWhatsapp() {
+        const nome = document.getElementById('cliente_nome').value;
+        const barbeiro = document.getElementById('barbeiro').value;
+        const data = document.getElementById('data_agendamento').value;
+
+        if(!nome) { alert("Por favor, digite seu nome."); return; }
+        if(!data) { alert("Escolha uma data."); return; }
+        if(!horarioSelecionado) { alert("Escolha um horário azul."); return; }
+
+        const dataFormatada = data.split('-').reverse().join('/');
+        const msg = `Olá! Novo Agendamento (Barbearia Velho Elzo):%0A%0A*Cliente:* ${nome}%0A*Barbeiro:* ${barbeiro}%0A*Data:* ${dataFormatada}%0A*Horário:* ${horarioSelecionado}`;
+        
+        // WhatsApp do Velho Elzo
+        window.open(`https://wa.me/554797396856?text=${msg}`, '_blank');
+
+        // Feedback Visual
+        const selecionado = document.querySelector('.horario.selecionado');
+        selecionado.classList.add('ocupado');
+        selecionado.classList.remove('selecionado');
+    }
+</script>
+
+</body>
+</html>
